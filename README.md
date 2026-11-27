@@ -37,7 +37,22 @@ On load you see the dollhouse first, then the camera flies into the living room.
 | Click a wall | Select it (dollhouse view; in walk mode aim the dot and click while captured) |
 | `Esc` | Stop the tour / release the mouse |
 
-No on-screen touch controls yet. On phones and tablets use the dollhouse view or the Tour.
+### Mobile & touch
+The app is touch-friendly and adapts to phones and tablets (portrait and landscape):
+
+| Touch input | Action |
+|---|---|
+| **Dollhouse:** one-finger drag / pinch / two-finger drag | Rotate / zoom / pan |
+| **Walk:** on-screen joystick (bottom left) | Move; push further to walk faster |
+| **Walk:** drag anywhere else on the view | Look around |
+| **Tap a wall** (any view) | Select it to restyle |
+| ⛶ button | Full screen (where the browser supports it, e.g. Android; not iPhone Safari) |
+
+- On small screens the style buttons sit in a compact row at the top, and the **Design studio** becomes a bottom sheet (portrait) or a right-hand drawer (landscape phones).
+- Phones default to **Low** quality for battery and frame rate; raise it in the panel if your device copes.
+- The camera field of view widens in portrait so the whole home and rooms stay in frame.
+- Test the touch layout on a desktop by adding `?touch=1` to the URL.
+- Not yet verified on a physical phone — real-device feel and frame rate may need tuning.
 
 ### Style buttons (top of screen)
 **Scandinavian**, **Modern Luxury** and **Family Friendly**. Each changes colours, materials, furniture shapes and lighting for the whole home at once, with a smooth fade and the style name in big letters for 2 seconds.

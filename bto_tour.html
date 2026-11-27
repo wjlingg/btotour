@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#15110f">
 <title>Chencharu Grove 5-Room · Interior Tour</title>
 <!--
   CHENCHARU GROVE · 5-ROOM UNIT 205 (Blk 969A, 11th-12th storey) — interactive 3D room tour + interior design studio.
@@ -59,7 +60,43 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:non
 #veil{position:fixed;inset:0;background:#f4ebdc;opacity:0;pointer-events:none;transition:opacity .22s;z-index:8}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);z-index:5;display:none;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#15110f;z-index:20;font-size:16px;letter-spacing:.08em;color:var(--acc2);transition:opacity .5s}
-@media (max-width:820px){#panel{width:min(300px,86vw)}#hint{display:none}#styles{top:auto;bottom:62px}#styles .btn{font-size:12px;padding:8px 10px}#roomlabel{bottom:110px;font-size:17px}}
+html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+.btn{touch-action:manipulation}
+body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch input,body.touch select{-webkit-user-select:auto;user-select:auto}
+#joy{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);z-index:6;display:none;touch-action:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(229,169,109,.85);border:2px solid rgba(255,255,255,.7);transform:translate(-50%,-50%);pointer-events:none}
+body.touch[data-mode=walk] #joy{display:block}
+#bFull{display:none}
+body.touch #bFull.can{display:inline-block}
+/* phones & short landscape screens: compact bars on top, design studio becomes a bottom sheet */
+@media (max-width:820px),(max-height:520px){
+  #brand{top:calc(8px + env(safe-area-inset-top));left:8px;padding:5px;flex-direction:row;gap:5px}
+  #brand h1{display:none}
+  #modes .btn{padding:8px 10px;font-size:13px}
+  #ptoggle{top:calc(8px + env(safe-area-inset-top));right:8px;padding:9px 12px}
+  #styles{top:calc(58px + env(safe-area-inset-top));left:8px;right:8px;transform:none;padding:4px;gap:4px;justify-content:center}
+  #styles .btn{flex:1;font-size:12.5px;padding:9px 4px;white-space:normal;line-height:1.15}
+  #panel{top:auto;left:0;right:0;bottom:0;width:100%;height:60vh;border-radius:16px 16px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+  #panel.hide{transform:translateY(105%)}
+  .row select,.row input[type=text]{font-size:16px;padding:8px}
+  .row input[type=color]{width:42px;height:38px}
+  .btn.sm{padding:9px 12px}
+  #roomlabel{bottom:auto;top:calc(108px + env(safe-area-inset-top));font-size:16px;padding:7px 18px}
+  #hint{display:block;left:8px;right:8px;bottom:auto;top:calc(150px + env(safe-area-inset-top));max-width:none;text-align:center;pointer-events:none;transition:opacity .6s;font-size:12px}
+  #hint.fade{opacity:0}
+  #fps{top:calc(150px + env(safe-area-inset-top))}
+  #tourbar{bottom:14px}
+  #title{font-size:clamp(30px,11vw,80px)}
+}
+/* landscape phones: keep the studio as a right-hand drawer so the view stays visible */
+@media (max-height:520px) and (min-width:560px){
+  #panel{top:108px;bottom:8px;right:8px;left:auto;width:290px;height:auto;border-radius:12px;border:1px solid var(--line)}
+  #panel.hide{transform:translateX(calc(100% + 14px))}
+  #hint{top:calc(108px + env(safe-area-inset-top));right:auto;max-width:60vw}
+  #roomlabel{top:calc(108px + env(safe-area-inset-top))}
+  #joy{width:112px;height:112px;bottom:18px}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -70,6 +107,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:non
 <div id="loading">BUILDING YOUR HOME…</div>
 <div id="veil"></div>
 <div id="cross"></div>
+<div id="joy"><i></i></div>
 <div id="title"></div>
 <div id="roomlabel" class="glass"></div>
 <div id="tourbar"><i></i></div>
@@ -81,6 +119,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:non
     <button class="btn on" id="bDoll">Dollhouse</button>
     <button class="btn" id="bWalk">Walk</button>
     <button class="btn" id="bTour">Tour</button>
+    <button class="btn" id="bFull" title="Full screen">⛶</button>
   </div>
 </div>
 <div id="styles" class="glass">
@@ -209,7 +248,16 @@ const camera=new THREE.PerspectiveCamera(42,1,.05,500); camera.rotation.order='Y
 const CENTER=new THREE.Vector3(7.4,.8,4.3);
 const QUALITY={high:{pr:2,sh:2048},balanced:{pr:1.5,sh:1024},low:{pr:1,sh:1024}};
 let quality='balanced', prCap=QUALITY.balanced.pr, prCur=Math.min(devicePixelRatio,prCap);
-function resize(){renderer.setPixelRatio(prCur);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+/* touch / phone support */
+const FORCE_TOUCH=/[?&]touch=1/.test(location.search);
+const TOUCH=FORCE_TOUCH||matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
+const SMALL=()=>innerWidth<=820||innerHeight<=520;
+const portrait=()=>innerWidth<innerHeight;
+const walkFov=()=>portrait()?84:72, dollFov=()=>portrait()?60:42;
+document.body.classList.toggle('touch',TOUCH);
+function resize(){renderer.setPixelRatio(prCur);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;
+  if(!fly&&(mode==='walk'||mode==='tour'))camera.fov=walkFov();else if(!fly&&mode==='dollhouse')camera.fov=dollFov();
+  camera.updateProjectionMatrix();}
 addEventListener('resize',resize);
 const controls=new OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=PI/2-.03;controls.minDistance=4;controls.maxDistance=48;controls.target.copy(CENTER);controls.screenSpacePanning=false;
@@ -832,24 +880,28 @@ const TMP=new THREE.Matrix4();
 function quatLook(pos,target){TMP.lookAt(pos,target,new THREE.Vector3(0,1,0));return new THREE.Quaternion().setFromRotationMatrix(TMP);}
 function flyTo(pos,target,dur,fov,done){controls.enabled=false;mode='fly';fly={t:0,dur,p0:camera.position.clone(),q0:camera.quaternion.clone(),p1:pos.clone(),q1:quatLook(pos,target),f0:camera.fov,f1:fov,done};}
 function setCeilings(on){MG.ceil.colorWrite=on;MG.ceil.depthWrite=on;ceilMesh.castShadow=on;skyline.visible=on;PLINTH.visible=!on;markShadow();}
-const DOLL_POS=new THREE.Vector3(7.4,19,21),LIV_POS=new THREE.Vector3(2.3,EYE,6.55),LIV_TGT=new THREE.Vector3(4.6,1.1,2.4);
+const DOLL_POS=new THREE.Vector3(7.4,19,21),dollPos=()=>portrait()?new THREE.Vector3(7.4,21,19.5):DOLL_POS.clone(),LIV_POS=new THREE.Vector3(2.3,EYE,6.55),LIV_TGT=new THREE.Vector3(4.6,1.1,2.4);
 function exitLock(){if(document.pointerLockElement===canvas)document.exitPointerLock();}
 function toDollhouse(dur=2.2){exitLock();stopTour(true);$('cross').style.display='none';
-  setCeilings(false);flyTo(DOLL_POS,CENTER,dur,42,()=>{controls.target.copy(CENTER);controls.enabled=true;mode='dollhouse';controls.update();setMode('dollhouse');});
+  setCeilings(false);flyTo(dollPos(),CENTER,dur,dollFov(),()=>{controls.target.copy(CENTER);controls.enabled=true;mode='dollhouse';controls.update();setMode('dollhouse');});
   setMode('dollhouse',true);}
 function toWalk(pos=LIV_POS,tgt=LIV_TGT,dur=2.2,lock=true){stopTour(true);setCeilings(true);
-  flyTo(pos,tgt,dur,72,()=>{const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');yaw=e.y;pitch=e.x;mode='walk';setMode('walk');if(lock)try{canvas.requestPointerLock();}catch(e){}});
+  flyTo(pos,tgt,dur,walkFov(),()=>{const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');yaw=e.y;pitch=e.x;mode='walk';setMode('walk');if(lock&&!TOUCH)try{canvas.requestPointerLock();}catch(e){}});
   setMode('walk',true);}
 function setMode(m,pending){$('bDoll').classList.toggle('on',m==='dollhouse');$('bWalk').classList.toggle('on',m==='walk');$('bTour').classList.toggle('on',m==='tour');
-  $('hint').textContent=m==='dollhouse'?'Drag to rotate · scroll to zoom · right-drag to pan · click a wall to restyle it':m==='walk'?'↑ ↓ ← → / WASD to move · mouse to look (click view to capture) · Shift to run · click a wall to select · Esc releases the mouse':m==='tour'?'Guided tour — press Tour again or Esc to stop':'';
+  document.body.dataset.mode=m;
+  $('hint').textContent=TOUCH?(m==='dollhouse'?'Drag to rotate · pinch to zoom · two-finger drag to pan · tap a wall to restyle it':m==='walk'?'Left stick to move · drag the view to look · tap a wall to select it':m==='tour'?'Guided tour — tap Tour again to stop':'')
+   :(m==='dollhouse'?'Drag to rotate · scroll to zoom · right-drag to pan · click a wall to restyle it':m==='walk'?'↑ ↓ ← → / WASD to move · mouse to look (click view to capture) · Shift to run · click a wall to select · Esc releases the mouse':m==='tour'?'Guided tour — press Tour again or Esc to stop':'');
+  const hn=$('hint');hn.classList.remove('fade');clearTimeout(setMode.t);if(SMALL())setMode.t=setTimeout(()=>hn.classList.add('fade'),5500);
   if(m!=='tour'){$('roomlabel').classList.toggle('show',m==='walk'&&!pending);}}
 function walkUpdate(dt){
   camera.rotation.set(pitch,yaw,0,'YXZ');
   const sp=(keys.ShiftLeft||keys.ShiftRight?3:1.7)*dt;
   let fx=0,fz=0;if(keys.ArrowUp||keys.KeyW)fz+=1;if(keys.ArrowDown||keys.KeyS)fz-=1;if(keys.ArrowRight||keys.KeyD)fx+=1;if(keys.ArrowLeft||keys.KeyA)fx-=1;
   if(keys.KeyQ)yaw+=dt*1.6;if(keys.KeyE)yaw-=dt*1.6;
-  if(fx||fz){const l=Math.hypot(fx,fz);fx/=l;fz/=l;const sy=Math.sin(yaw),cy=Math.cos(yaw);
-    const dx=(-sy*fz+cy*fx)*sp,dz=(-cy*fz-sy*fx)*sp;const p=camera.position;
+  if(Math.hypot(JOY.x,JOY.y)>.12){fx+=JOY.x;fz+=JOY.y;}
+  if(fx||fz){const l=Math.hypot(fx,fz),mag=Math.min(1,l);fx/=l;fz/=l;const sy=Math.sin(yaw),cy=Math.cos(yaw),spd=sp*mag;
+    const dx=(-sy*fz+cy*fx)*spd,dz=(-cy*fz-sy*fx)*spd;const p=camera.position;
     p.x+=dx;pushOut(p);p.z+=dz;pushOut(p);}
   camera.position.y=EYE;
   updateLabel();}
@@ -865,10 +917,23 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;$('cross').style.display=locked?'block':'none';});
 document.addEventListener('mousemove',e=>{if(mode!=='walk')return;if(locked||dragLook){yaw-=e.movementX*.0022;pitch=clamp(pitch-e.movementY*.0022,-1.35,1.35);}});
-let down=null;
-canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};if(mode==='walk'&&!locked)dragLook=true;});
-addEventListener('pointerup',e=>{dragLook=false;if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);const d=down;down=null;if(e.target!==canvas||moved>5||performance.now()-d.t>600)return;
-  if(mode==='walk'){if(!locked){try{canvas.requestPointerLock();}catch(err){}}else pickWall(0,0);return;}
+let down=null,lookId=null,lookLast=null;
+const JOY={x:0,y:0};
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};if(mode==='walk'&&!locked)dragLook=true;
+  if(e.pointerType!=='mouse'&&mode==='walk'){lookId=e.pointerId;lookLast={x:e.clientX,y:e.clientY};}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===lookId&&mode==='walk'){yaw-=(e.clientX-lookLast.x)*.0055;pitch=clamp(pitch-(e.clientY-lookLast.y)*.0055,-1.35,1.35);lookLast={x:e.clientX,y:e.clientY};}});
+addEventListener('pointercancel',e=>{if(e.pointerId===lookId)lookId=null;});
+// virtual joystick (touch walk)
+const joyEl=$('joy'),joyKnob=joyEl.firstElementChild;let joyId=null;
+function joyMove(e){const r=joyEl.getBoundingClientRect();let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}
+  JOY.x=dx;JOY.y=-dy;joyKnob.style.transform=`translate(calc(-50% + ${dx*r.width*.3}px),calc(-50% + ${dy*r.height*.3}px))`;}
+const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;JOY.x=JOY.y=0;joyKnob.style.transform='translate(-50%,-50%)';};
+joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;try{joyEl.setPointerCapture(e.pointerId);}catch(err){}joyMove(e);e.preventDefault();});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null;});
+addEventListener('pointerup',e=>{dragLook=false;if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);const d=down;down=null;if(e.target!==canvas||moved>8||performance.now()-d.t>600)return;
+  if(mode==='walk'){if(e.pointerType!=='mouse'||TOUCH){pickWall(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);return;}if(!locked){try{canvas.requestPointerLock();}catch(err){}}else pickWall(0,0);return;}
   if(mode==='dollhouse'){pickWall(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);}});
 
 /* tour ------------------------------------------------------- */
@@ -880,7 +945,7 @@ const tourLook=new THREE.CatmullRomCurve3(TP.map(p=>new THREE.Vector3(p[2],1.15,
 let tour=null;const TOUR_SEC=30;
 function startTour(){exitLock();$('cross').style.display='none';setCeilings(true);
   const p0=tourPos.getPoint(0),l0=tourLook.getPoint(0);
-  flyTo(p0,l0,1.6,70,()=>{mode='tour';tour={t:0};$('tourbar').classList.add('show');setMode('tour');});setMode('tour',true);}
+  flyTo(p0,l0,1.6,walkFov(),()=>{mode='tour';tour={t:0};$('tourbar').classList.add('show');setMode('tour');});setMode('tour',true);}
 function stopTour(silent){if(!tour&&mode!=='tour'){return;}tour=null;$('tourbar').classList.remove('show');if(mode==='tour'){const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');yaw=e.y;pitch=e.x;mode='walk';if(!silent)setMode('walk');}}
 function tourUpdate(dt){tour.t+=dt;const x=clamp(tour.t/TOUR_SEC,0,1);const u=.65*x+.35*(x*x*(3-2*x));
   tourPos.getPoint(u,camera.position);const l=tourLook.getPoint(u);camera.lookAt(l);$('tourbar').firstElementChild.style.width=(x*100)+'%';updateLabel();
@@ -993,7 +1058,7 @@ function showPanel(v){$('panel').classList.toggle('hide',!v);$('ptoggle').textCo
 $('ptoggle').onclick=()=>showPanel($('panel').classList.contains('hide'));$('pclose').onclick=()=>showPanel(false);
 async function styleSwitch(k){await withVeil(()=>{applyPreset(k);commit();applyAll();syncUI();selectSlot(null);});showTitle(STYLE_NAME[k]);}
 document.querySelectorAll('#styles .btn').forEach(b=>b.onclick=()=>styleSwitch(b.dataset.style));
-$('bDoll').onclick=()=>toDollhouse();$('bWalk').onclick=()=>{if(mode==='walk'){try{canvas.requestPointerLock();}catch(e){}}else toWalk(mode==='dollhouse'||mode==='fly'?LIV_POS:camera.position.clone().setY(EYE),mode==='dollhouse'||mode==='fly'?LIV_TGT:camera.position.clone().add(new THREE.Vector3(0,0,0)).add(new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw))).setY(1.3),2.0);};
+$('bDoll').onclick=()=>toDollhouse();$('bWalk').onclick=()=>{if(mode==='walk'){if(!TOUCH)try{canvas.requestPointerLock();}catch(e){}}else toWalk(mode==='dollhouse'||mode==='fly'?LIV_POS:camera.position.clone().setY(EYE),mode==='dollhouse'||mode==='fly'?LIV_TGT:camera.position.clone().add(new THREE.Vector3(0,0,0)).add(new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw))).setY(1.3),2.0);};
 $('bTour').onclick=()=>{if(mode==='tour')stopTour();else startTour();};
 function setQuality(q){quality=q;prCap=QUALITY[q].pr;prCur=Math.min(devicePixelRatio,prCap);const s=QUALITY[q].sh;sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}resize();markShadow();}
 
@@ -1041,13 +1106,15 @@ function loop(now){
     else if(f>=58&&prCur<Math.min(devicePixelRatio,prCap)-.01){fast++;if(fast>6){prCur=Math.min(Math.min(devicePixelRatio,prCap),prCur+.1);resize();fast=0;}}else fast=0;}
 }
 async function boot(){
-  resize();setQuality('balanced');
+  const q0=(TOUCH&&SMALL())?'low':'balanced';resize();setQuality(q0);
+  if(document.fullscreenEnabled)$('bFull').classList.add('can');
+  $('bFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});};
   buildWalls();buildFloors();buildCeiling();buildSlab();buildOpenings();buildSkyline();
   let saved=null;try{saved=localStorage.getItem('bto_autosave');}catch(e){}
   applyPreset('scandi');
   if(saved){try{const s=JSON.parse(saved);if(s.rooms&&s.style&&ROOM_IDS.every(r=>s.rooms[r]&&STYLE_LIST.includes(s.rooms[r].furn))){Object.assign(state,s);}}catch(e){}}
   for(const rid of ROOM_IDS)buildRoom(rid);
-  applyAll(true);commit();buildPanel();syncUI();buildDebug();
+  applyAll(true);commit();buildPanel();syncUI();buildDebug();$('uQual').value=quality;
   setCeilings(false);
   camera.position.set(-6,26,26);camera.lookAt(CENTER);
   $('loading').style.opacity=0;setTimeout(()=>$('loading').remove(),600);
@@ -1055,7 +1122,7 @@ async function boot(){
   requestAnimationFrame(t=>{last=t;loop(t);});
   // intro: dollhouse first, then fly inside the living room
   showTitle(STYLE_NAME[state.style]);
-  flyTo(DOLL_POS,CENTER,2.4,42,()=>{controls.target.copy(CENTER);setMode('dollhouse');setTimeout(()=>{if(mode==='dollhouse'&&!window.__noIntro)toWalk(LIV_POS,LIV_TGT,3.0,false);},1800);});
+  flyTo(dollPos(),CENTER,2.4,dollFov(),()=>{controls.target.copy(CENTER);setMode('dollhouse');setTimeout(()=>{if(mode==='dollhouse'&&!window.__noIntro)toWalk(LIV_POS,LIV_TGT,3.0,false);},1800);});
   setMode('dollhouse',true);
   showPanel(innerWidth>900);
 }

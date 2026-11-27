@@ -39,6 +39,13 @@ Features:
 - Performance design: furniture baked/merged per room by material, shadow map only updated when something changes (`autoUpdate=false`), adaptive pixel ratio, wall pieces use 3 draw groups.
 - Sun direction is stylised (from NE) so every window gets daylight; ceiling casts shadows in walk/tour mode only.
 
+## Mobile / touch support (added after the first push; see git log)
+- `TOUCH` (pointer:coarse, or `?touch=1` to force) and `SMALL()` (width ≤820 or height ≤520) drive the behaviour.
+- Virtual joystick `#joy` (`JOY` vector feeds `walkUpdate`), touch look-drag on the canvas, tap-to-pick walls, no pointer lock on touch.
+- CSS: compact top bars, Design studio as bottom sheet (portrait) or right drawer (landscape phones), 16 px form fields, safe-area insets, no page zoom/scroll.
+- Portrait gets wider FOV (`walkFov`/`dollFov`) and a farther dollhouse camera (`dollPos`); phones default to Low quality; ⛶ fullscreen button where supported.
+- Tested only in the browser pane's emulated phone sizes (375×812 portrait, 760×340 landscape) with synthetic pointer events: joystick moved the camera, drag turned it, tap selected a wall, no layout overlaps, desktop unchanged. **Not tested on a physical phone.**
+
 ## Testing done
 Run in the Claude desktop browser pane (software rendering, ~30 fps there — real GPU not tested):
 - Loads with no console errors; all 3 style presets switch correctly.
