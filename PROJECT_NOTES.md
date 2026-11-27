@@ -34,7 +34,12 @@ Features:
 - Dollhouse (OrbitControls, roof cut away) → intro flies into the living room.
 - **Walk** button: eye level 1.6 m, arrows/WASD + mouse look (pointer lock, drag fallback), circle-vs-AABB collision with walls and furniture, front door gated.
 - **Tour** button: 30 s Catmull-Rom flight: front door → living → kitchen → Bedroom 1 → Bedroom 2 → main bedroom; room name at the bottom + progress bar. Waypoints in `TP`.
-- **Style buttons**: Scandinavian / Modern Luxury / Family Friendly (also Industrial, Japandi via the room-style dropdown). Veil cross-fade, colour tweening, big style title for 2 s. Room sizes never change.
+- **Style buttons**: Scandinavian / Modern Luxury / Family Friendly in the top bar, plus a "More styles" dropdown. Veil cross-fade, colour tweening, big style title for 2 s. Room sizes never change.
+- **16 themes** (added after the first push): japandi, scandi, wabisabi, coastal, modern, minimalist, luxury, industrial, midcentury, boho (Bohemian), farmhouse, eclectic, family, tropical, artdeco, cream. Ids are keys in `PAL`/`STYLE_DEF`/`STY`/`ARCH`; groups in `STYLE_GROUPS` drive the dropdown optgroups.
+  - `ARCH[id]` maps a theme to one of 5 furniture shape archetypes (the `k===...` branches in the builders read `MS.k`, which is the archetype); `ST.id` is the theme id (used for family-only play corner/toys). `STY` flags: `minimal` (skips plants/art), `layers` (boho layered rug), `plants` (extra plants), `mix` (eclectic mixed dining chairs).
+  - New textures: shiplap, weave, deco, terrazzo; new floors: teak, whitewash, greige, blackwood, terracotta, terrazzo.
+  - Validated: all 16 themes pass `BTO.validate()` with 0 blocked doors/windows, 0 overlaps, 0 tour collisions. Checked visually: Wabi-Sabi, Art Deco, Coastal.
+  - Layout fixes made alongside: style bar wraps to two rows on portrait phones, drops under the mode buttons on mid-width windows, and the "Design studio" toggle hides while the panel is open.
 - **Design studio panel**: per-room or whole-home style, wall colour/finish, floor, curtains; atmosphere (Cosy/Bright/Moody/Cool/Sunset), time of day, lamp warmth/brightness, kitchen unit colour; click any wall to restyle that wall; undo/redo/reset; save/load (localStorage) and JSON export/import; quality setting, cut-away walls, clearance-zone debug overlay, FPS counter.
 - Performance design: furniture baked/merged per room by material, shadow map only updated when something changes (`autoUpdate=false`), adaptive pixel ratio, wall pieces use 3 draw groups.
 - Sun direction is stylised (from NE) so every window gets daylight; ceiling casts shadows in walk/tour mode only.

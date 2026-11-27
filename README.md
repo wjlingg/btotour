@@ -63,6 +63,18 @@ The app is touch-friendly and adapts to phones and tablets (portrait and landsca
 - **Modern Luxury:** dark wood, marble, brass, a slatted feature wall, moody warm lamps.
 - **Family Friendly:** brighter colours, rounded furniture, a play corner with a teepee, toy box and foam mat.
 
+### 16 style themes ("More styles" dropdown next to the buttons, and the Room style dropdown)
+Every theme restyles colours, materials, floors, wall finishes, furniture shapes and lighting mood. Pick one for the whole home (top bar) or for a single room (Design studio → Room style).
+
+| Group | Themes |
+|---|---|
+| **Calm & Natural** | Japandi, Scandinavian, Wabi-Sabi (limewash plaster, raw clay tones, weathered wood), Coastal (shiplap, whitewashed oak, sea blues) |
+| **Sleek & Modern** | Modern / Contemporary (greys, walnut slats, chrome, bold orange accent), Minimalist (clutter-free, white and pale oak), Modern Luxury, Industrial (brick, concrete, black metal) |
+| **Warm & Expressive** | Mid-Century Modern (teak, mustard and teal, tapered legs), Bohemian (terracotta, layered rugs, many plants), Farmhouse (shiplap, cream shaker cabinets, black hardware), Eclectic (mixed chairs, bold colour per room, striped feature wall) |
+| **More themes** | Family Friendly, Tropical Resort (dark teak, greenery, rattan weave), Art Deco (emerald and gold fan pattern, marble, herringbone), Soft Cream (rounded, creamy Korean-style) |
+
+New wall finishes: shiplap boards, rattan weave, Art Deco pattern and terrazzo. New floors: teak, whitewashed oak, grey oak, ebonised wood, terracotta tile and terrazzo. Each theme reuses one of five furniture shape families (Scandinavian, Luxury, Family, Industrial, Japandi) with its own palette, so room layouts and clearances stay identical.
+
 ### Furniture (built from simple shapes in code, at real sizes)
 Sofa, coffee table, TV unit, rug, dining table for 6 with chairs, pendant light, full kitchen (base and wall units, sink, hob, hood, fridge, island), study desk and chair, bookshelf, beds with bedding and headboards, nightstands and lamps, wardrobes, bench, bathroom fixtures, washing machine, plants, books, vases, a bowl of fruit, framed art and linen curtains with voile. At least 0.9 m (3 ft) of clear space is kept around every door and window.
 
@@ -73,7 +85,7 @@ Warm daylight with soft shadows through every window (sun direction is stylised 
 | Control | What it changes |
 |---|---|
 | **Edit** | Whole home or a single room |
-| **Room style** | Scandinavian, Modern Luxury, Family Friendly, Industrial or Japandi (furniture, colours and floor for that room) |
+| **Room style** | Any of the 16 themes above (furniture, colours and floor for that room) |
 | **Wall colour** | 12-colour palette or any custom colour |
 | **Wall finish** | Paint, wallpaper stripes, wood panelling, subway tile, marble, limewash plaster, brick |
 | **Floor** | Light oak, natural oak, dark walnut, herringbone oak or walnut, white or black marble, polished concrete, grey or white tile |
@@ -111,7 +123,7 @@ The HDB brochure PDF is not included in the repository.
 
 All data sits at the top of `bto_tour.html`:
 - Room sizes, walls, doors, windows: `FP`, `RECT`, `WALLS`, `OPEN`, `DOORS`
-- Colours and materials per style: `PAL`, `STYLE_DEF`
+- Colours and materials per style: `PAL`, `STYLE_DEF` (room defaults); add a theme by adding entries to `PAL`, `STYLE_DEF`, `ARCH` (which of 5 furniture shape families it borrows), `STY` (corner radius and optional flags) and `STYLE_GROUPS` / `STYLE_NAME`
 - Floors and finishes: `FLOORS`, `FINISHES`
 - Furniture positions: the room builders (`roomLiving`, `roomKitchen`, `roomBed`, …), in metres
 - Tour path: `TP`

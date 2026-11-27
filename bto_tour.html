@@ -31,6 +31,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:non
 #modes{display:flex;gap:6px;flex-wrap:wrap}
 #styles{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:6px;padding:6px}
 #styles .btn{font-size:14px;padding:9px 16px}
+#styles select.btn{max-width:170px;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;padding-right:12px}
+#styles select.btn option,#styles select.btn optgroup{background:#2b2520;color:#f6f0e8;font-weight:500}
+#styles select.btn.on{background:var(--acc);color:#2a1b0e;border-color:var(--acc)}
 #panel{position:fixed;top:10px;right:10px;bottom:10px;width:300px;z-index:6;display:flex;flex-direction:column;overflow:hidden;transition:transform .25s}
 #panel.hide{transform:translateX(calc(100% + 14px))}
 #ptoggle{position:fixed;top:64px;right:10px;z-index:7}
@@ -89,6 +92,21 @@ body.touch #bFull.can{display:inline-block}
   #tourbar{bottom:14px}
   #title{font-size:clamp(30px,11vw,80px)}
 }
+/* mid-width windows (small laptops / tablets): style bar drops under the mode buttons so nothing overlaps */
+@media (min-width:821px) and (max-width:1180px) and (min-height:521px){
+  #brand h1{display:none}
+  #styles{left:10px;top:66px;transform:none}
+  #fps{top:124px}
+}
+/* portrait phones: the style bar wraps onto two rows (3 featured styles + "More styles" dropdown) */
+@media (max-width:560px){
+  #styles{flex-wrap:wrap}
+  #styles button.btn{flex:1 1 28%;min-width:0}
+  #styles select.btn{flex:1 1 100%;max-width:none;padding:9px 10px;min-width:0}
+  #roomlabel{top:calc(166px + env(safe-area-inset-top))}
+  #hint{top:calc(206px + env(safe-area-inset-top))}
+  #fps{top:calc(206px + env(safe-area-inset-top))}
+}
 /* landscape phones: keep the studio as a right-hand drawer so the view stays visible */
 @media (max-height:520px) and (min-width:560px){
   #panel{top:108px;bottom:8px;right:8px;left:auto;width:290px;height:auto;border-radius:12px;border:1px solid var(--line)}
@@ -126,6 +144,7 @@ body.touch #bFull.can{display:inline-block}
   <button class="btn" data-style="scandi">Scandinavian</button>
   <button class="btn" data-style="luxury">Modern Luxury</button>
   <button class="btn" data-style="family">Family Friendly</button>
+  <select id="moreStyles" class="btn" aria-label="More styles"><option value="">More styles ▾</option></select>
 </div>
 <button class="btn" id="ptoggle">Design studio ▸</button>
 <div id="panel" class="glass">
@@ -289,17 +308,29 @@ const DRAW={
   brick(g,hex,R){g.fillStyle='#cdc6b8';g.fillRect(0,0,512,512);const rows=20,h=512/rows,w=64;for(let r=0;r<rows;r++){const off=r%2?w/2:0;for(let x=-w;x<512+w;x+=w){g.fillStyle=shade(hex,.8+R()*.4);g.fillRect(x+off+2,r*h+2,w-4,h-4);}}},
   linen(g,hex,R){g.fillStyle='#fff';g.fillRect(0,0,512,512);for(let i=0;i<512;i+=3){g.fillStyle=`rgba(0,0,0,${.03+R()*.06})`;g.fillRect(0,i,512,1);g.fillStyle=`rgba(0,0,0,${.03+R()*.06})`;g.fillRect(i,0,1,512);}},
 };
+Object.assign(DRAW,{
+  shiplap(g,hex,R){const rows=10,h=512/rows;for(let r=0;r<rows;r++){g.fillStyle=shade(hex,.95+R()*.1);g.fillRect(0,r*h,512,h);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,r*h+h-3,512,3);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,r*h,512,2);
+    g.strokeStyle='rgba(0,0,0,.06)';for(let i=0;i<4;i++){const y=r*h+4+R()*(h-8);g.beginPath();g.moveTo(0,y);g.lineTo(512,y+(R()-.5)*3);g.stroke();}}},
+  weave(g,hex,R){const c=16;for(let i=0;i<512/c;i++)for(let j=0;j<512/c;j++){const h=(i+j)%2===0;g.fillStyle=shade(hex,.82+R()*.3);if(h)g.fillRect(i*c+1,j*c+3,c-2,c-6);else g.fillRect(i*c+3,j*c+1,c-6,c-2);}
+    g.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<512/c;i++)for(let j=0;j<512/c;j++){g.fillRect(i*c,j*c,c,1);g.fillRect(i*c,j*c,1,c);}},
+  deco(g,hex,R){const dark=lum(hex)<.4;g.strokeStyle=dark?shade(hex,1.9):shade(hex,.55);g.lineWidth=3;
+    for(let r=-1;r<9;r++)for(let c=-1;c<5;c++){const cx=c*128+(r%2?64:0),cy=r*64;for(let k=1;k<=4;k++){g.beginPath();g.arc(cx,cy,k*14,0,PI);g.stroke();}}},
+  terrazzo(g,hex,R){const cols=['#f4efe6','#b9b2a6','#8c8479','#d9a58b','#7e8f8a','#2f2f33'];for(let i=0;i<260;i++){const x=R()*512,y=R()*512,s=4+R()*11,a=R()*PI*2;g.fillStyle=cols[(R()*cols.length)|0];g.beginPath();
+    for(let k=0;k<5;k++){const an=a+k*1.256+R()*.5,rr=s*(.6+R()*.5);g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr);}g.closePath();g.fill();}},
+});
 function tex(kind,hex){
   const key=kind+hex;if(TEXC.has(key))return TEXC.get(key);
   const c=cv(512),g=c.getContext('2d');g.fillStyle=hex;g.fillRect(0,0,512,512);DRAW[kind](g,hex,rng(hashStr(key)));
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;TEXC.set(key,t);return t;
 }
 const WHITE_TEX=(()=>{const c=cv(4);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,4,4);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
-const FINISHES={paint:'Paint',stripes:'Wallpaper stripes',slats:'Wood panelling',subway:'Subway tile',marble:'Marble',limewash:'Limewash plaster',brick:'Brick'};
+const FINISHES={paint:'Paint',stripes:'Wallpaper stripes',slats:'Wood panelling',shiplap:'Shiplap boards',subway:'Subway tile',marble:'Marble',limewash:'Limewash plaster',brick:'Brick',weave:'Rattan weave',deco:'Art Deco pattern',terrazzo:'Terrazzo'};
 const FLOORS={
   oak:{n:'Light oak',kind:'wood',c:'#d9b98a'}, natural:{n:'Natural oak',kind:'wood',c:'#c49a66'}, walnut:{n:'Dark walnut',kind:'wood',c:'#5a3d2a'},
   herring:{n:'Herringbone oak',kind:'herring',c:'#cfae80'}, herringD:{n:'Herringbone walnut',kind:'herring',c:'#6a4630'},
   marbleW:{n:'White marble',kind:'marble',c:'#ecebe8'}, marbleB:{n:'Black marble',kind:'marble',c:'#26262a'},
+  teak:{n:'Teak',kind:'wood',c:'#a8672f'}, whitewash:{n:'Whitewashed oak',kind:'wood',c:'#e7dcc6'}, greige:{n:'Grey oak',kind:'wood',c:'#b9a88f'}, blackwood:{n:'Ebonised wood',kind:'wood',c:'#2b2520'},
+  terracotta:{n:'Terracotta tile',kind:'tile',c:'#b8613e'}, terrazzo:{n:'Terrazzo',kind:'terrazzo',c:'#e9e4da'},
   concrete:{n:'Polished concrete',kind:'concrete',c:'#9c9a96'}, tile:{n:'Grey tile',kind:'tile',c:'#cfd2d0'}, tileW:{n:'White tile',kind:'tile',c:'#ecebe7'},
 };
 const WALL_COLORS={'Soft white':'#f4f1ea','Warm cream':'#efe4cf','Sage':'#b9c6a8','Dusty blue':'#b8cad6','Sky':'#cfe8f5','Blush':'#ecd0c8','Terracotta':'#c9795a','Mustard':'#d6a739','Greige':'#c9c0b4','Charcoal':'#3b3b3d','Navy':'#29374f','Forest':'#34503f'};
@@ -314,9 +345,27 @@ const PAL={
  industrial:{wood:'#8a6a4a',woodDark:'#4a3a2c',sofa:'#7a4a2e',sofa2:'#3a3a3a',bedding:'#cfcfcf',bedding2:'#555555',pillow:'#a65a2e',cabinet:'#3d4144',counter:'#9a9a98',concrete:true,metal:'#2a2a2a',rug:'#8d8a85',rug2:'#6e6b66',pot:'#555',wardrobe:'#4a3a2c',shade:'#ffd7a0',door:'#4a3a2c'},
  japandi:{wood:'#c8a779',woodDark:'#7a5a3a',sofa:'#cbbba2',sofa2:'#6f7c66',bedding:'#efe8dc',bedding2:'#b9a98d',pillow:'#7d6e5a',cabinet:'#c9b79a',counter:'#e8e2d6',metal:'#3a3a3a',rug:'#d8cdb8',rug2:'#bdae91',pot:'#b9a98d',wardrobe:'#cbb08a',shade:'#f5e6c8',door:'#d9c8a8'},
 };
-const STYLE_LIST=['scandi','luxury','family','industrial','japandi'];
-const STYLE_NAME={scandi:'Scandinavian',luxury:'Modern Luxury',family:'Family Friendly',industrial:'Industrial',japandi:'Japandi'};
-const STY={scandi:{r:.015},luxury:{r:.03},family:{r:.1},industrial:{r:.008},japandi:{r:.02}};
+/* ---- more themes: each = palette (PAL) + room defaults (STYLE_DEF) + furniture archetype (ARCH) + flags (STY) ---- */
+Object.assign(PAL,{
+ wabisabi:{wood:'#8a7358',woodDark:'#5c4a38',sofa:'#b9ab94',sofa2:'#7d6e5a',bedding:'#e1d8c8',bedding2:'#a79880',pillow:'#8c7b66',cabinet:'#9b8b74',counter:'#b9b2a6',concrete:true,metal:'#4a443c',rug:'#c4b8a2',rug2:'#a89a84',pot:'#a2907a',wardrobe:'#8a7358',shade:'#efe0c2',door:'#a89a84'},
+ coastal:{wood:'#e2d2b5',woodDark:'#b79b72',sofa:'#f0ede6',sofa2:'#7fb0c4',bedding:'#f7f5ef',bedding2:'#bcd9e4',pillow:'#e8cf9a',cabinet:'#b7d3d6',counter:'#f5f3ee',metal:'#c9c0a8',rug:'#e8e0cc',rug2:'#cfc2a4',pot:'#f0ebe0',wardrobe:'#e6dcc6',shade:'#fff4dc',door:'#f2efe7'},
+ modern:{wood:'#a9825a',woodDark:'#5b4333',sofa:'#6d7176',sofa2:'#d9622b',bedding:'#ecebe8',bedding2:'#4a4d52',pillow:'#d9622b',cabinet:'#3b3f43',counter:'#f2f2f0',metal:'#c9ced3',rug:'#d6d6d2',rug2:'#9a9da0',pot:'#2f3236',wardrobe:'#e4e1db',shade:'#f4f1ea',door:'#e9e7e2'},
+ minimalist:{wood:'#dbc7a4',woodDark:'#b79f78',sofa:'#e3e1dc',sofa2:'#b9b7b1',bedding:'#f3f2ee',bedding2:'#d6d4cf',pillow:'#c9c6c0',cabinet:'#f0efec',counter:'#eeeeea',metal:'#8e9195',rug:'#e4e2dd',rug2:'#d0cec8',pot:'#e9e7e2',wardrobe:'#eceae5',shade:'#fbf6ea',door:'#f2f1ee'},
+ midcentury:{wood:'#a8672f',woodDark:'#6e4020',sofa:'#d9a441',sofa2:'#2f6f6a',bedding:'#efe6d2',bedding2:'#c75b2a',pillow:'#2f6f6a',cabinet:'#3a7a74',counter:'#efe9db',brass:true,metal:'#b8923c',rug:'#d98b3a',rug2:'#2f6f6a',pot:'#c75b2a',wardrobe:'#a8672f',shade:'#f6e2b0',door:'#a8672f'},
+ boho:{wood:'#9a6b43',woodDark:'#6b4527',sofa:'#c2703d',sofa2:'#d6a739',bedding:'#efe2c9',bedding2:'#b24a3a',pillow:'#3f7a8a',cabinet:'#7a8a5a',counter:'#e8dcc4',metal:'#c9a24a',rug:'#b5523a',rug2:'#e3b94c',pot:'#c2703d',wardrobe:'#9a6b43',shade:'#ffe4b5',door:'#8a5a35'},
+ farmhouse:{wood:'#b08a5e',woodDark:'#7a5a3a',sofa:'#d8d0c0',sofa2:'#6f7f5f',bedding:'#f2ede2',bedding2:'#c9bfa8',pillow:'#8a6a4a',cabinet:'#efe9da',counter:'#c9a574',metal:'#2a2a2a',rug:'#e2d6bd',rug2:'#a58c66',pot:'#8a6a4a',wardrobe:'#e6dfcf',shade:'#fff0d0',door:'#efe9da'},
+ eclectic:{wood:'#8a5a35',woodDark:'#4f321c',sofa:'#2f6f8f',sofa2:'#c94f6d',bedding:'#f2e8d8',bedding2:'#e0a93a',pillow:'#c94f6d',cabinet:'#3f6b5a',counter:'#f0ebe0',metal:'#c9a24a',rug:'#a63d40',rug2:'#e0a93a',pot:'#2f6f8f',wardrobe:'#7a5a8a',shade:'#ffe2b0',door:'#e0a93a'},
+ tropical:{wood:'#7a5230',woodDark:'#4a3018',sofa:'#e6dcc2',sofa2:'#3f7a54',bedding:'#f4efe0',bedding2:'#5f8f6a',pillow:'#d6a739',cabinet:'#5d7a52',counter:'#e8e0cc',metal:'#b08a4a',rug:'#c4a574',rug2:'#5f8f6a',pot:'#8a6a4a',wardrobe:'#7a5230',shade:'#ffeccc',door:'#7a5230'},
+ artdeco:{wood:'#2a1d14',woodDark:'#140d08',sofa:'#1f5a4a',sofa2:'#c9a24a',bedding:'#e7dfcc',bedding2:'#1f2a33',pillow:'#c9a24a',cabinet:'#1c3a33',counter:'#ece9e1',marble:true,brass:true,metal:'#c9a24a',rug:'#1c1c1f',rug2:'#c9a24a',pot:'#1c3a33',wardrobe:'#2a1d14',shade:'#ffe2a0',door:'#1c3a33'},
+ cream:{wood:'#e0cfb4',woodDark:'#c4ae8e',sofa:'#f2ebdf',sofa2:'#d9c3a5',bedding:'#f7f2e9',bedding2:'#e6d9c4',pillow:'#d9c3a5',cabinet:'#efe6d6',counter:'#f6f1e8',metal:'#bfae92',rug:'#efe7d8',rug2:'#e0d2bb',pot:'#ebe0cc',wardrobe:'#ece2d0',shade:'#fff3dc',door:'#f3ece0'},
+});
+// every style borrows the shapes of one of 5 furniture archetypes (see SP and the k===... branches in the builders)
+const ARCH={scandi:'scandi',luxury:'luxury',family:'family',industrial:'industrial',japandi:'japandi',wabisabi:'japandi',coastal:'scandi',modern:'luxury',minimalist:'japandi',midcentury:'scandi',boho:'japandi',farmhouse:'scandi',eclectic:'scandi',tropical:'japandi',artdeco:'luxury',cream:'family'};
+const STYLE_GROUPS=[['Calm & Natural',['japandi','scandi','wabisabi','coastal']],['Sleek & Modern',['modern','minimalist','luxury','industrial']],['Warm & Expressive',['midcentury','boho','farmhouse','eclectic']],['More themes',['family','tropical','artdeco','cream']]];
+const STYLE_LIST=STYLE_GROUPS.flatMap(g=>g[1]);
+const STYLE_NAME={scandi:'Scandinavian',luxury:'Modern Luxury',family:'Family Friendly',industrial:'Industrial',japandi:'Japandi',wabisabi:'Wabi-Sabi',coastal:'Coastal',modern:'Modern / Contemporary',minimalist:'Minimalist',midcentury:'Mid-Century Modern',boho:'Bohemian',farmhouse:'Farmhouse',eclectic:'Eclectic',tropical:'Tropical Resort',artdeco:'Art Deco',cream:'Soft Cream'};
+const STY={scandi:{r:.015},luxury:{r:.03},family:{r:.1},industrial:{r:.008},japandi:{r:.02},wabisabi:{r:.03},coastal:{r:.03},modern:{r:.035},minimalist:{r:.02,minimal:true},midcentury:{r:.02},boho:{r:.04,layers:true,plants:true},farmhouse:{r:.02},eclectic:{r:.03,mix:true},tropical:{r:.03,plants:true},artdeco:{r:.03},cream:{r:.09}};
+for(const k of STYLE_LIST)STY[k].id=k;
 // per-style room defaults
 const STYLE_DEF={
  scandi:{atmo:'bright',living:['#f4f1ea','paint'],kitchen:['#f4f1ea','paint'],bed1:['#eef0e8','paint'],bed2:['#f1ece4','paint'],main:['#efe9df','paint'],bathW:['#f3f3ef','subway'],plainW:['#eeeeea','paint'],floor:'oak',bathF:'tile',curtain:'#e9dfc9',walls:{}},
@@ -325,6 +374,20 @@ const STYLE_DEF={
  industrial:{atmo:'moody',living:['#b9b5ae','limewash'],kitchen:['#b9b5ae','limewash'],bed1:['#a9a59e','limewash'],bed2:['#a9a59e','limewash'],main:['#9d9992','limewash'],bathW:['#d9d9d6','subway'],plainW:['#b9b5ae','limewash'],floor:'concrete',bathF:'concrete',curtain:'#6d6d6d',walls:{'P1:A':{c:'#a0553d',f:'brick'}}},
  japandi:{atmo:'cosy',living:['#e8e0d0','limewash'],kitchen:['#e9e2d4','limewash'],bed1:['#e3dccf','limewash'],bed2:['#e3dccf','limewash'],main:['#ddd5c6','limewash'],bathW:['#e3dccd','subway'],plainW:['#e8e0d0','limewash'],floor:'natural',bathF:'tile',curtain:'#d9cfbd',walls:{}},
 };
+const SD=(atmo,living,kitchen,bed1,bed2,main,bathW,plainW,floor,bathF,curtain,walls={})=>({atmo,living,kitchen,bed1,bed2,main,bathW,plainW,floor,bathF,curtain,walls});
+Object.assign(STYLE_DEF,{
+ wabisabi:SD('cosy',['#cfc3b0','limewash'],['#cdbfa9','limewash'],['#c9bba4','limewash'],['#d2c6b2','limewash'],['#bfb09a','limewash'],['#c4b8a4','limewash'],['#cfc3b0','limewash'],'greige','concrete','#d6c9b0'),
+ coastal:SD('bright',['#eaf2f4','paint'],['#f1f6f6','paint'],['#dcebf0','paint'],['#f2ebd9','paint'],['#e3eef0','paint'],['#d3e6ea','subway'],['#eaf2f4','paint'],'whitewash','tileW','#f4f0e4',{'P1:A':{c:'#f4f7f7',f:'shiplap'}}),
+ modern:SD('cool',['#e8e8e5','paint'],['#e8e8e5','paint'],['#dcdcd8','paint'],['#d6d6d3','paint'],['#cfcfcc','paint'],['#ececea','marble'],['#e8e8e5','paint'],'greige','marbleW','#bfc2c4',{'P1:A':{c:'#5b4333',f:'slats'}}),
+ minimalist:SD('bright',['#f6f6f4','paint'],['#f6f6f4','paint'],['#f3f3f0','paint'],['#f3f3f0','paint'],['#f0f0ed','paint'],['#f2f2ef','subway'],['#f6f6f4','paint'],'whitewash','tileW','#efefec'),
+ midcentury:SD('cosy',['#f1e7d0','paint'],['#f1e7d0','paint'],['#e6d2a8','paint'],['#cfe0d8','paint'],['#f0dcc0','paint'],['#cfe4e0','subway'],['#f1e7d0','paint'],'teak','terracotta','#d98b3a',{'P1:A':{c:'#2f6f6a',f:'paint'}}),
+ boho:SD('cosy',['#e8d3b5','limewash'],['#ecd9bd','paint'],['#d9b48f','limewash'],['#e8c9b0','limewash'],['#c98a63','limewash'],['#e7d7bd','subway'],['#e8d3b5','limewash'],'natural','terracotta','#efe2c9',{'P1:A':{c:'#b5523a',f:'paint'}}),
+ farmhouse:SD('cosy',['#efe9dc','paint'],['#efe9dc','shiplap'],['#e9e3d4','paint'],['#dfe3d3','paint'],['#e6dfce','paint'],['#f0ece2','subway'],['#efe9dc','paint'],'natural','tileW','#f0e9d6',{'P1:A':{c:'#f4f0e6',f:'shiplap'}}),
+ eclectic:SD('cosy',['#e9d9c0','paint'],['#f0e7d6','paint'],['#7aa89a','paint'],['#e3b6a4','paint'],['#3f4a66','paint'],['#e8c9a8','subway'],['#e9d9c0','paint'],'natural','terracotta','#e0a93a',{'WW1:B':{c:'#c94f6d',f:'stripes'},'P1:A':{c:'#2f6f8f',f:'paint'}}),
+ tropical:SD('bright',['#e6ead6','paint'],['#eef0e0','paint'],['#dfe6cc','paint'],['#f0e6cc','paint'],['#d6e0c4','paint'],['#cfe0c8','subway'],['#e6ead6','paint'],'walnut','terracotta','#f0e8d0',{'P1:A':{c:'#c4a574',f:'weave'}}),
+ artdeco:SD('moody',['#1d3a33','paint'],['#1d3a33','paint'],['#2a2f3a','paint'],['#1f3a33','paint'],['#26202a','paint'],['#ece9e1','marble'],['#1d3a33','paint'],'herringD','marbleB','#c9a24a',{'P1:A':{c:'#c9a24a',f:'deco'}}),
+ cream:SD('cosy',['#f4eee3','limewash'],['#f4eee3','paint'],['#f1e8da','paint'],['#efe4d3','paint'],['#ece1cf','paint'],['#f0e8da','subway'],['#f4eee3','paint'],'whitewash','tileW','#f1e9dc'),
+});
 function roomDefaults(sk,rid){const D=STYLE_DEF[sk];
   const bath=rid==='bath1'||rid==='bath2', plain=rid==='yard'||rid==='shelter';
   const w=bath?D.bathW:plain?D.plainW:D[rid];
@@ -333,7 +396,7 @@ function roomDefaults(sk,rid){const D=STYLE_DEF[sk];
 const SETS={};
 const mat=(c,r=.7,m=0,x)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},x||{}));
 function makeSet(k){const P=PAL[k];
-  return {k,
+  return {k:ARCH[k],id:k,
    wood:mat(P.wood,.62),woodDark:mat(P.woodDark,.6),sofa:mat(P.sofa,.96),sofa2:mat(P.sofa2,.95),bedding:mat(P.bedding,.95),bedding2:mat(P.bedding2,.95),pillow:mat(P.pillow,.95),
    cabinet:mat(P.cabinet,.5),counter:P.marble?mat('#ffffff',.2,0,{map:tex('marble',P.counter)}):P.concrete?mat('#ffffff',.8,0,{map:tex('concrete',P.counter)}):mat(P.counter,.35),
    metal:mat(P.metal,.28,P.brass?1:.85),white:mat('#f3f1ec',.7),black:mat('#1d1d1f',.45,.2),steel:mat('#b9bec2',.3,.85),
@@ -682,11 +745,12 @@ function roomLiving(root){const k=MS.k;
   item(root,'sofa',3.2,2.05,PI/2,()=>sofa(2.1,.9));
   item(root,'coffee',4.45,2.05,0,coffee);
   item(root,'tv',5.66,2.05,-PI/2,()=>tvUnit(1.8));
-  item(root,'plant1',2.5,.8,0,()=>plant(1.35,.15,.6));
-  item(root,'plant2',5.5,.82,0,()=>plant(1.1,.15));
+  if(!ST.minimal){item(root,'plant1',2.5,.8,0,()=>plant(1.35,.15,.6));item(root,'plant2',5.5,.82,0,()=>plant(1.1,.15));}
   item(root,'floorlamp',3.15,3.42,0,floorLamp);
-  item(root,'art1',.04,1.75,PI/2,()=>art(.9,.62,0),{solid:false,y:1.35});
-  item(root,'art2',.04,3.1,PI/2,()=>art(.5,.7,2),{solid:false,y:1.2});
+  if(!ST.minimal){item(root,'art1',.04,1.75,PI/2,()=>art(.9,.62,0),{solid:false,y:1.35});item(root,'art2',.04,3.1,PI/2,()=>art(.5,.7,2),{solid:false,y:1.2});}
+  if(ST.layers)item(root,'rug2',4.2,2.2,0,()=>{B(1.6,.014,1.2,MS.rug2,0,0,0,.35);B(1.35,.016,.95,MS.sofa2,0,0,0,.35);},{solid:false,y:.03});
+  if(ST.plants||ST.layers)item(root,'plantX',.3,4.05,0,()=>plant(1.6,.18));
+  if(ST.plants)item(root,'plantY',3.3,3.95,0,()=>plant(1.3,.16,.7));
   // study
   item(root,'desk',.31,1.75,PI/2,deskSet);
   item(root,'deskchair',1.0,1.75,-PI/2,swivel);
@@ -694,16 +758,16 @@ function roomLiving(root){const k=MS.k;
   // dining
   item(root,'dining',5.1,4.7,0,dining);
   const cp=[[4.55,3.97,0],[5.65,3.97,0],[4.55,5.38,PI],[5.65,5.38,PI],[3.97,4.7,PI/2],[6.23,4.7,-PI/2]];
-  cp.forEach((c,i)=>item(root,'chair'+i,c[0],c[1],c[2],chair));
+  cp.forEach((c,i)=>item(root,'chair'+i,c[0],c[1],c[2],()=>{
+    if(ST.mix){const keep=MS.k;MS.k=['scandi','luxury','industrial','family','japandi','scandi'][i];chair();MS.k=keep;}else chair();}));
   item(root,'pendant',5.1,4.7,0,pendant,{solid:false});
   // hallway
-  item(root,'plant3',8.45,5.62,0,()=>plant(1.2,.17));
-  item(root,'art3',11.82,3.9,-PI/2,()=>art(.5,.7,1),{solid:false,y:1.3});
+  if(!ST.minimal){item(root,'plant3',8.45,5.62,0,()=>plant(1.2,.17));item(root,'art3',11.82,3.9,-PI/2,()=>art(.5,.7,1),{solid:false,y:1.3});}
   // entrance
   item(root,'shoe',.9,7.62,PI,()=>shoeCab(1.3));
   item(root,'mirror',.9,7.8,PI,()=>{B(.6,1.2,.02,MG.mirror,0,0,0);B(.64,1.24,.015,MS.metal,0,-.02,.0);},{solid:false,y:1.0});
   item(root,'plant4',3.38,7.55,0,snake);
-  if(k==='family')item(root,'play',1.0,4.42,0,playCorner);
+  if(ST.id==='family')item(root,'play',1.0,4.42,0,playCorner);
 }
 function roomKitchen(root){
   item(root,'kbase',5.925,8.35,PI,kitchenBase);
@@ -728,7 +792,7 @@ function roomBed(root,which){
     item(root,'rug',10.0,2.0,0,()=>rug(1.5,1.1),{solid:false});
     item(root,'art',11.79,1.5,-PI/2,()=>art(.7,.5,4),{solid:false,y:1.35});
     item(root,'plant',11.4,2.85,0,()=>plant(.9,.13));
-    if(MS.k==='family'){item(root,'toys',9.9,.7,0,()=>{for(let i=0;i<5;i++)B(.12,.12,.12,MG.toy[i%4],i*.13,(i%2)*.12,0,i*.5);Sp(.13,MG.toy[1],.75,.13,.05,1,1,1,10);},{solid:false});}
+    if(ST.id==='family'){item(root,'toys',9.9,.7,0,()=>{for(let i=0;i<5;i++)B(.12,.12,.12,MG.toy[i%4],i*.13,(i%2)*.12,0,i*.5);Sp(.13,MG.toy[1],.75,.13,.05,1,1,1,10);},{solid:false});}
   }else{
     item(root,'bed',13.02,1.9,PI/2,()=>bed(1.8,2.0));
     item(root,'ns1',12.2,.7,0,nightstandFull);
@@ -974,14 +1038,16 @@ function html(s){const d=document.createElement('div');d.innerHTML=s;return d;}
 function opts(obj,withMixed){return (withMixed?'<option value="">— mixed —</option>':'')+Object.entries(obj).map(([k,v])=>`<option value="${k}">${typeof v==='string'?v:v.n}</option>`).join('');}
 function buildPanel(){
   const roomOpts='<option value="all">Whole home</option>'+ROOM_IDS.map(r=>`<option value="${r}">${ROOM_NAME[r]}</option>`).join('');
-  const styleObj=Object.fromEntries(STYLE_LIST.map(k=>[k,STYLE_NAME[k]]));
+  const styleOpts=mixed=>(mixed?'<option value="">— mixed —</option>':'')+STYLE_GROUPS.map(([g,ids])=>`<optgroup label="${g}">`+ids.map(k=>`<option value="${k}">${STYLE_NAME[k]}</option>`).join('')+'</optgroup>').join('');
+  $('moreStyles').innerHTML='<option value="">More styles ▾</option>'+styleOpts(false);
+  $('moreStyles').onchange=e=>{const v=e.target.value;if(v)styleSwitch(v);};
   const wc=Object.entries(WALL_COLORS).map(([n,h])=>`<option value="${h}">${n}</option>`).join('');
   const cab={'':'Style default','#a9c9a2':'Light green','#8fae9b':'Sage','#f2f2ee':'White','#2b2f2e':'Charcoal','#2d3e55':'Navy','#d6a739':'Mustard','#e8c4bb':'Blush','#d2b48c':'Oak'};
   const cc=Object.entries(cab).map(([h,n])=>`<option value="${h}">${n}</option>`).join('');
   P.innerHTML=`
   <h3>Room</h3>
   <div class="row"><label>Edit</label><select id="uRoom">${roomOpts}</select></div>
-  <div class="row"><label>Room style</label><select id="uStyle">${opts(styleObj,true)}</select></div>
+  <div class="row"><label>Room style</label><select id="uStyle">${styleOpts(true)}</select></div>
   <div class="row"><label>Wall colour</label><select id="uWallC">${'<option value="">— mixed —</option>'+wc+'<option value="custom">Custom…</option>'}</select><input type="color" id="uWallPick" value="#f4f1ea"></div>
   <div class="row"><label>Wall finish</label><select id="uFinish">${opts(FINISHES,true)}</select></div>
   <div class="row"><label>Floor</label><select id="uFloor">${opts(FLOORS,true)}</select></div>
@@ -1051,13 +1117,14 @@ function syncUI(){
   $('uAtmo').value=state.atmo;$('uTime').value=state.time;
   const A=ATMO[state.atmo];$('uLampK').value=state.lampK??A.lampK;$('vK').textContent=$('uLampK').value+'K';$('uLampB').value=state.lampB;$('vB').textContent=Math.round(state.lampB*100)+'%';
   $('uCab').value=state.cabinet&&[...$('uCab').options].some(o=>o.value===state.cabinet)?state.cabinet:(state.cabinet?'':'');if(state.cabinet)$('uCabPick').value=state.cabinet;else $('uCabPick').value=PAL[state.rooms.kitchen.furn].cabinet;
-  document.querySelectorAll('#styles .btn').forEach(b=>b.classList.toggle('on',b.dataset.style===state.style));
+  document.querySelectorAll('#styles button.btn').forEach(b=>b.classList.toggle('on',b.dataset.style===state.style));
+  const ms=$('moreStyles'),feat=['scandi','luxury','family'].includes(state.style);ms.value=feat?'':state.style;ms.classList.toggle('on',!feat);
   const sb=$('selbox');if(selSlot){sb.style.display='block';$('selName').textContent=slotLabel(selSlot);const ov=state.walls[selSlot];const c=ov?ov.c:wallColorOf(selSlot),f=ov?ov.f:wallFinishOf(selSlot);setSel('sWallC',c);$('sWallPick').value=c;$('sFinish').value=f;}else sb.style.display='none';
 }
-function showPanel(v){$('panel').classList.toggle('hide',!v);$('ptoggle').textContent=v?'Hide studio ◂':'Design studio ▸';}
+function showPanel(v){$('panel').classList.toggle('hide',!v);$('ptoggle').textContent=v?'Hide studio ◂':'Design studio ▸';$('ptoggle').style.visibility=v?'hidden':'visible';}
 $('ptoggle').onclick=()=>showPanel($('panel').classList.contains('hide'));$('pclose').onclick=()=>showPanel(false);
 async function styleSwitch(k){await withVeil(()=>{applyPreset(k);commit();applyAll();syncUI();selectSlot(null);});showTitle(STYLE_NAME[k]);}
-document.querySelectorAll('#styles .btn').forEach(b=>b.onclick=()=>styleSwitch(b.dataset.style));
+document.querySelectorAll('#styles button.btn').forEach(b=>b.onclick=()=>styleSwitch(b.dataset.style));
 $('bDoll').onclick=()=>toDollhouse();$('bWalk').onclick=()=>{if(mode==='walk'){if(!TOUCH)try{canvas.requestPointerLock();}catch(e){}}else toWalk(mode==='dollhouse'||mode==='fly'?LIV_POS:camera.position.clone().setY(EYE),mode==='dollhouse'||mode==='fly'?LIV_TGT:camera.position.clone().add(new THREE.Vector3(0,0,0)).add(new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw))).setY(1.3),2.0);};
 $('bTour').onclick=()=>{if(mode==='tour')stopTour();else startTour();};
 function setQuality(q){quality=q;prCap=QUALITY[q].pr;prCur=Math.min(devicePixelRatio,prCap);const s=QUALITY[q].sh;sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}resize();markShadow();}
