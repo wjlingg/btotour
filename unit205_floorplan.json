@@ -1,0 +1,51 @@
+{
+  "source": "chencharu_grove.pdf p.14 (Block 969A, 11th-12th storey, 5 ROOM UNIT 205) + p.8 (5-room layout idea, 113 sqm incl. air-con ledge, 110 sqm internal)",
+  "units": "metres; x = east from unit west inner face, y = south from top of bedroom north wall (drawing top = north)",
+  "accuracy": "dimensions scaled from the drawing (10 m scale bar), about +/-0.2 m. Not official surveyed dimensions.",
+  "officialAreas": { "internal_sqm": 110, "incl_aircon_ledge_sqm": 113 },
+  "measuredInternalPolygonSqm": 107.3,
+  "ceilingHeight": { "value_m": 2.74, "status": "ASSUMED (not shown on the plan; user spec 9 ft)" },
+  "outline": [[0,0.6],[5.95,0.6],[5.95,0],[14.8,0],[14.8,4.4],[13.2,4.4],[13.2,6.2],[10.2,6.2],[10.2,8.65],[3.75,8.65],[3.75,7.85],[0,7.85]],
+  "rooms": [
+    { "id": "living_dining", "name": "Living / Dining", "approx_sqm": 41.4, "note": "L-shaped open space incl. entry foyer and corridor to bedrooms" },
+    { "id": "study", "name": "Suggested Study (open zone of living)", "rect": [0,0.6,2.3,3.7], "sqm": 7.1 },
+    { "id": "kitchen", "name": "Kitchen (open, dashed line to living)", "rect": [3.75,6.0,8.7,8.65], "sqm": 13.1 },
+    { "id": "yard", "name": "Service Yard", "rect": [8.7,6.2,10.2,8.65], "sqm": 3.7 },
+    { "id": "shelter", "name": "Household Shelter", "rect": [0,5.2,1.5,7.4], "sqm": 3.3 },
+    { "id": "bed1", "name": "Bedroom 1", "rect": [5.95,0,8.8,3.2], "sqm": 9.1 },
+    { "id": "bed2", "name": "Bedroom 2", "rect": [8.9,0,11.85,3.2], "sqm": 9.4 },
+    { "id": "main", "name": "Main Bedroom", "rect": [11.9,0,14.8,4.4], "sqm": 12.8 },
+    { "id": "bath1", "name": "Bath/WC 1 (common)", "rect": [9.0,4.4,10.85,6.2], "sqm": 3.3 },
+    { "id": "bath2", "name": "Bath/WC 2", "rect": [10.9,4.4,13.2,6.2], "sqm": 4.1 },
+    { "id": "ledge", "name": "Air-con ledge (outside internal area)", "rect": [10.9,6.35,13.4,7.5], "sqm": 2.9 }
+  ],
+  "openings": [
+    { "type": "door", "id": "main_door", "from": "outside", "to": "living_dining", "wall": "south (entry foyer)", "x": [1.9,3.0], "swing": "outward" },
+    { "type": "door", "id": "shelter_door", "from": "living_dining", "to": "shelter", "wall": "east of shelter", "y": [6.0,6.9], "approx": true },
+    { "type": "door", "id": "bed1_door", "from": "living_dining", "to": "bed1", "wall": "south", "x": [7.9,8.8] },
+    { "type": "door", "id": "bed2_door", "from": "living_dining", "to": "bed2", "wall": "south", "x": [8.9,9.9] },
+    { "type": "door", "id": "main_door_bedroom", "from": "living_dining", "to": "main", "wall": "west, lower end", "y": [3.4,4.4], "approx": true },
+    { "type": "door", "id": "bath1_door", "from": "living_dining", "to": "bath1", "wall": "north", "x": [9.2,9.9], "approx": true },
+    { "type": "door", "id": "bath2_door", "from": "ASSUMED main", "to": "bath2", "wall": "north", "x": [11.9,12.6], "approx": true, "note": "ASSUMED en-suite to main bedroom" },
+    { "type": "opening", "id": "kitchen_open", "from": "living_dining", "to": "kitchen", "wall": "north (dashed)", "x": [3.75,8.7] },
+    { "type": "door", "id": "yard_door", "from": "kitchen", "to": "yard", "wall": "east of kitchen", "y": [7.1,8.0], "approx": true },
+    { "type": "window", "id": "w_living_1", "room": "living_dining", "wall": "north", "x": [0.3,2.2], "kind": "W1 three-quarter height, 550 mm parapet", "approx": true },
+    { "type": "window", "id": "w_living_2", "room": "living_dining", "wall": "north", "x": [3.0,5.0], "kind": "W1", "approx": true },
+    { "type": "window", "id": "w_bed1", "room": "bed1", "wall": "north", "x": [6.4,8.4], "kind": "W1", "approx": true },
+    { "type": "window", "id": "w_bed2", "room": "bed2", "wall": "north", "x": [9.4,11.4], "kind": "W1", "approx": true },
+    { "type": "window", "id": "w_main_n", "room": "main", "wall": "north", "x": [12.2,14.2], "kind": "W1", "approx": true },
+    { "type": "window", "id": "w_main_e", "room": "main", "wall": "east", "y": [0.9,3.7], "kind": "W1 (standard height shown)", "approx": true }
+  ],
+  "adjacency": {
+    "living_dining": ["entrance(outside)", "study", "kitchen", "shelter", "bed1", "bed2", "main", "bath1"],
+    "kitchen": ["living_dining", "yard"],
+    "yard": ["kitchen", "ledge(vent)"],
+    "main": ["living_dining", "bath2"],
+    "bath2": ["main"],
+    "bath1": ["living_dining"],
+    "bed1": ["living_dining"],
+    "bed2": ["living_dining"],
+    "shelter": ["living_dining"]
+  },
+  "wallThicknessNote": "External and structural walls drawn thick (about 0.2 m); partitions thin (about 0.1 m)."
+}

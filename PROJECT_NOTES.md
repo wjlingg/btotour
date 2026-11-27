@@ -1,0 +1,54 @@
+# BTO Layout Project — what was done
+
+Interactive 3D room tour + interior design studio for the **Chencharu Grove 5-Room, Unit 205**
+(HDB BTO, Block 969A, 11th–12th storey). Built with Claude Code.
+
+## Files
+| File | Purpose |
+|---|---|
+| `bto_tour.html` | The whole app. Single file, three.js r160 from jsDelivr CDN (import map), everything procedural (no images). Open in a browser; no build step. |
+| `unit205_floorplan.json` | Machine-readable floorplan extracted from the brochure (rooms, rects, doors, windows, adjacency). Reference only — the HTML embeds the same data. |
+| `PROJECT_NOTES.md` | This file. |
+| `CLAUDE.md` | Pointer so a fresh Claude session reads these notes. |
+
+The source brochure `chencharu_grove.pdf` (HDB sales launch Oct 2025, ~9 MB) is **not committed** (see `.gitignore`).
+Floorplan came from its **page 14** (Blk 969A 11th–12th storey plan, 5 ROOM UNIT 205) and **page 8** (5-room layout idea: 113 sqm incl. air-con ledge, 110 sqm internal).
+Page 14 is not the highest storey in the brochure (13th–15th plans exist); page choice was the user's.
+
+## Phase 1 — floorplan extraction (done, user confirmed)
+Measured from the 10 m scale bar (~±0.2 m; measured internal polygon 107.3 m² vs official 110 m²).
+Coordinates: metres, x = east, z = south (plan y), origin at unit west inner face / bedroom north wall. **Top of drawing assumed north.**
+
+Rooms (m²): Living/Dining ≈41 (incl. 7.1 open "suggested study"), Kitchen 13.1 (open to living), Service Yard 3.7, Household Shelter 3.3,
+Bedroom 1 9.1, Bedroom 2 9.4, Main Bedroom 12.8, Bath 1 3.3, Bath 2 4.1 (assumed en-suite to main bedroom), Air-con ledge 2.9 (outside internal area).
+Overall ≈ 14.8 × 8.65 m. Ceiling height not on plan → assumed 2.74 m (9 ft, from the brief).
+All windows W1 (three-quarter height, 550 mm parapet) except main-bedroom east window (assumed sill 0.9).
+Door/window positions, widths and swings are approximate readings of the drawing.
+
+## Phase 2 — `bto_tour.html` (done)
+Sections in the file: 1 floorplan data (FP, RECT, WALLS, OPEN, DOORS) · 2 renderer · 3 procedural textures · 4 palettes/style material sets ·
+5 architecture (walls with openings, floors, ceiling, windows, curtains, doors) · 6 furniture builders per room · 7 lighting · 8 design state/apply/undo ·
+9 camera modes (dollhouse/walk/tour) · 10 UI panel · 11 boot + loop.
+
+Features:
+- Dollhouse (OrbitControls, roof cut away) → intro flies into the living room.
+- **Walk** button: eye level 1.6 m, arrows/WASD + mouse look (pointer lock, drag fallback), circle-vs-AABB collision with walls and furniture, front door gated.
+- **Tour** button: 30 s Catmull-Rom flight: front door → living → kitchen → Bedroom 1 → Bedroom 2 → main bedroom; room name at the bottom + progress bar. Waypoints in `TP`.
+- **Style buttons**: Scandinavian / Modern Luxury / Family Friendly (also Industrial, Japandi via the room-style dropdown). Veil cross-fade, colour tweening, big style title for 2 s. Room sizes never change.
+- **Design studio panel**: per-room or whole-home style, wall colour/finish, floor, curtains; atmosphere (Cosy/Bright/Moody/Cool/Sunset), time of day, lamp warmth/brightness, kitchen unit colour; click any wall to restyle that wall; undo/redo/reset; save/load (localStorage) and JSON export/import; quality setting, cut-away walls, clearance-zone debug overlay, FPS counter.
+- Performance design: furniture baked/merged per room by material, shadow map only updated when something changes (`autoUpdate=false`), adaptive pixel ratio, wall pieces use 3 draw groups.
+- Sun direction is stylised (from NE) so every window gets daylight; ceiling casts shadows in walk/tour mode only.
+
+## Testing done
+Run in the Claude desktop browser pane (software rendering, ~30 fps there — real GPU not tested):
+- Loads with no console errors; all 3 style presets switch correctly.
+- `window.BTO.validate()` reports **0** blocked door zones (0.9 m each side), **0** blocked windows, **0** tour-path collisions, **0** furniture overlaps in Scandinavian, Luxury and Family (Industrial/Japandi checked once earlier, similar layout).
+- Screenshots reviewed of dollhouse, living room, kitchen, luxury and family styles, and a mid-tour frame.
+Debug handle for sessions: `window.BTO` (state, validate, toWalk, toDollhouse, startTour, styleSwitch, ...). Set `window.__noIntro = true` to stop the auto intro walk.
+
+## Known caveats / ideas
+- Plan orientation (north) is assumed; sun angles are stylised.
+- Not benchmarked on a real GPU — use the Quality dropdown (Low) if slow.
+- Dining chairs are tucked; kitchen has no stools (kept ≥0.9 m paths).
+- Possible next steps: touch controls for walk mode, more furniture variants per style, a mini-map, door open/close interaction, accurate hinge sides from the plan, measured (not scaled) dimensions if HDB provides a CAD plan.
+- Local test tip: serve the folder over http (`python -m http.server`) rather than file:// if module loading is blocked.
