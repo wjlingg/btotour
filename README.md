@@ -24,7 +24,7 @@ Living / Dining (with open study corner), open Kitchen, Service Yard, Household 
 | **Walk** | Eye-level (1.6 m) first-person view. Walls and furniture block you, and the front door is closed off. |
 | **Tour** | A 30-second automatic flight: front door → living room → kitchen → Bedroom 1 → Bedroom 2 → Main Bedroom. The room name shows at the bottom with a progress bar. |
 
-On load you see the dollhouse first, then the camera flies into the living room.
+On load you see the dollhouse first, then after a few seconds the camera glides into the living room. Touch or zoom the view (or press any mode button) to cancel the glide and stay where you are.
 
 ### Controls
 | Input | Action |
