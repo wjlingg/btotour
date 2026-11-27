@@ -51,6 +51,8 @@ The app is touch-friendly and adapts to phones and tablets (portrait and landsca
 - On small screens the style buttons sit in a compact row at the top, and the **Design studio** becomes a bottom sheet (portrait) or a right-hand drawer (landscape phones).
 - Phones default to **Low** quality for battery and frame rate; raise it in the panel if your device copes.
 - The camera field of view widens in portrait so the whole home and rooms stay in frame.
+- Desktop is unchanged: the joystick and full-screen button stay hidden without a touch screen, and quality starts on Balanced.
+- The compact layout (bottom-sheet studio) applies to any window narrower than 820 px or shorter than 520 px, including a squeezed desktop browser window. Touch controls (joystick, tap-to-look) depend on the device reporting a touch screen.
 - Test the touch layout on a desktop by adding `?touch=1` to the URL.
 - Not yet verified on a physical phone — real-device feel and frame rate may need tuning.
 

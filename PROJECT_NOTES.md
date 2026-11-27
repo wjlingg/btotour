@@ -46,6 +46,12 @@ Features:
 - Portrait gets wider FOV (`walkFov`/`dollFov`) and a farther dollhouse camera (`dollPos`); phones default to Low quality; ⛶ fullscreen button where supported.
 - Tested only in the browser pane's emulated phone sizes (375×812 portrait, 760×340 landscape) with synthetic pointer events: joystick moved the camera, drag turned it, tap selected a wall, no layout overlaps, desktop unchanged. **Not tested on a physical phone.**
 
+- Desktop regression check after the mobile work: `body.touch` false, quality `balanced`, joystick/fullscreen hidden, `BTO.validate()` all zeros. The only console errors seen came from synthetic pointer events dispatched by the test script (OrbitControls `setPointerCapture`), not from real input.
+- Layout rule: compact/bottom-sheet UI keys off window size (≤820 px wide or ≤520 px tall), touch controls key off the device. Possible follow-up: a touch laptop with a large window gets the joystick but the desktop layout — adjust if that feels wrong.
+
+## Status
+Committed locally through `d1ecd50` (mobile support). **Push state:** the user asked that nothing be pushed until they say so; check `git status -sb` / `git log origin/main..` to see what is still unpushed. GitHub Pages deployment is not set up unless the user did it (steps in README).
+
 ## Testing done
 Run in the Claude desktop browser pane (software rendering, ~30 fps there — real GPU not tested):
 - Loads with no console errors; all 3 style presets switch correctly.
