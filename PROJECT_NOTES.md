@@ -49,6 +49,9 @@ Features:
 - Desktop regression check after the mobile work: `body.touch` false, quality `balanced`, joystick/fullscreen hidden, `BTO.validate()` all zeros. The only console errors seen came from synthetic pointer events dispatched by the test script (OrbitControls `setPointerCapture`), not from real input.
 - Layout rule: compact/bottom-sheet UI keys off window size (≤820 px wide or ≤520 px tall), touch controls key off the device. Possible follow-up: a touch laptop with a large window gets the joystick but the desktop layout — adjust if that feels wrong.
 
+## Bug fix: dollhouse frozen after load
+The intro fly-in finished without re-enabling OrbitControls or setting `mode='dollhouse'`, so zoom/rotate only worked after switching modes and back. Fixed in `boot()`. The intro now holds the overhead view for ~3.5 s, then glides into the living room, and cancels itself if the user touches the view or presses Dollhouse/Walk/Tour. Verified: zoom works immediately after load; a wheel zoom cancels the auto-walk.
+
 ## Status
 Committed locally through `d1ecd50` (mobile support). **Push state:** the user asked that nothing be pushed until they say so; check `git status -sb` / `git log origin/main..` to see what is still unpushed. GitHub Pages deployment is not set up unless the user did it (steps in README).
 

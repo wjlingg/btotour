@@ -1122,7 +1122,11 @@ async function boot(){
   requestAnimationFrame(t=>{last=t;loop(t);});
   // intro: dollhouse first, then fly inside the living room
   showTitle(STYLE_NAME[state.style]);
-  flyTo(dollPos(),CENTER,2.4,dollFov(),()=>{controls.target.copy(CENTER);setMode('dollhouse');setTimeout(()=>{if(mode==='dollhouse'&&!window.__noIntro)toWalk(LIV_POS,LIV_TGT,3.0,false);},1800);});
+  let introOn=true;controls.addEventListener('start',()=>{introOn=false;});
+  ['bDoll','bWalk','bTour'].forEach(id=>$(id).addEventListener('click',()=>{introOn=false;}));
+  flyTo(dollPos(),CENTER,2.4,dollFov(),()=>{controls.target.copy(CENTER);controls.enabled=true;mode='dollhouse';controls.update();setMode('dollhouse');
+    // brief overhead hold, then glide into the living room — unless the user has already started interacting
+    setTimeout(()=>{if(introOn&&mode==='dollhouse'&&!window.__noIntro)toWalk(LIV_POS,LIV_TGT,3.0,false);},3500);});
   setMode('dollhouse',true);
   showPanel(innerWidth>900);
 }
