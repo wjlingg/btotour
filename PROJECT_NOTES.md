@@ -58,7 +58,7 @@ Features:
 The intro fly-in finished without re-enabling OrbitControls or setting `mode='dollhouse'`, so zoom/rotate only worked after switching modes and back. Fixed in `boot()`. The intro now holds the overhead view for ~3.5 s, then glides into the living room, and cancels itself if the user touches the view or presses Dollhouse/Walk/Tour. Verified: zoom works immediately after load; a wheel zoom cancels the auto-walk.
 
 ## Status
-All work so far (desktop app, mobile/touch support, dollhouse-freeze fix, docs) is committed and pushed to `main` on https://github.com/wjlingg/btotour. Working rule from the user: **do not push until they explicitly say so** — build and test first, commit locally, then ask. GitHub Pages deployment is not set up unless the user did it (steps in README).
+All work so far (desktop app, mobile/touch support, dollhouse-freeze fix, 16 style themes, docs) is committed and pushed to `main` on https://github.com/wjlingg/btotour. Working rule from the user: **do not push until they explicitly say so** — build and test first, commit locally, then ask. GitHub Pages deployment is not set up unless the user did it (steps in README).
 Mobile caveat: the post-load dollhouse fix was verified on desktop (mouse wheel) and with a phone-sized emulated viewport (intro sequence ran), but real finger pinch/drag was not tested on a physical phone.
 
 ## Testing done
