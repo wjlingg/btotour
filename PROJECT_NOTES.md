@@ -58,19 +58,28 @@ Features:
 The intro fly-in finished without re-enabling OrbitControls or setting `mode='dollhouse'`, so zoom/rotate only worked after switching modes and back. Fixed in `boot()`. The intro now holds the overhead view for ~3.5 s, then glides into the living room, and cancels itself if the user touches the view or presses Dollhouse/Walk/Tour. Verified: zoom works immediately after load; a wheel zoom cancels the auto-walk.
 
 ## Status
-All work so far (desktop app, mobile/touch support, dollhouse-freeze fix, 16 style themes, docs) is committed and pushed to `main` on https://github.com/wjlingg/btotour. Working rule from the user: **do not push until they explicitly say so** — build and test first, commit locally, then ask. GitHub Pages deployment is not set up unless the user did it (steps in README).
+All work so far (desktop app, mobile/touch support, dollhouse-freeze fix, 16 style themes, docs) is committed and pushed to `main` on https://github.com/wjlingg/btotour. Working rule from the user: **do not push until they explicitly say so** — build and test first, commit locally, then ask. GitHub Pages is live (verified): https://wjlingg.github.io/btotour/bto_tour.html serves the same file as `main`. Pages/browsers cache for ~10 min, so after a push a phone may show an old copy — add a throwaway query like `?v=3` to the URL (the user confirmed `?v=2` fixed it once). Offered but not built: a visible version label in the page to make stale copies obvious.
 Mobile caveat: the post-load dollhouse fix was verified on desktop (mouse wheel) and with a phone-sized emulated viewport (intro sequence ran), but real finger pinch/drag was not tested on a physical phone.
 
 ## Testing done
 Run in the Claude desktop browser pane (software rendering, ~30 fps there — real GPU not tested):
-- Loads with no console errors; all 3 style presets switch correctly.
-- `window.BTO.validate()` reports **0** blocked door zones (0.9 m each side), **0** blocked windows, **0** tour-path collisions, **0** furniture overlaps in Scandinavian, Luxury and Family (Industrial/Japandi checked once earlier, similar layout).
-- Screenshots reviewed of dollhouse, living room, kitchen, luxury and family styles, and a mid-tour frame.
+- Loads with no console errors; all style presets switch correctly.
+- `window.BTO.validate()` reports **0** blocked door zones (0.9 m each side), **0** blocked windows, **0** tour-path collisions, **0** furniture overlaps in **all 16 themes**.
+- Screenshots reviewed of dollhouse, living room, kitchen, luxury, family, Wabi-Sabi, Art Deco, Coastal, Bohemian and a mid-tour frame. The other themes were validated numerically but not eyeballed.
 Debug handle for sessions: `window.BTO` (state, validate, toWalk, toDollhouse, startTour, styleSwitch, ...). Set `window.__noIntro = true` to stop the auto intro walk.
+
+### How to test in a fresh session (what worked here)
+- Serve over http from a **scratchpad copy**, not the project folder (serving the project folder was blocked): copy `bto_tour.html` to a temp dir, run `python -m http.server 8765 --directory <dir>` in the background, open `http://localhost:8765/bto_tour.html` with the built-in browser (`preview_start` with a url). `pkill` is not available in the shell.
+- The browser tab must be **fronted** (`tabs_select`) or requestAnimationFrame pauses and everything looks frozen.
+- Emulate phones with `resize_window` (preset mobile = 375×812; use `?touch=1` to force the touch UI). The pane screenshot only shows the top part of tall viewports, so check portrait layout by reading `getBoundingClientRect()` values via the JS tool.
+- Synthetic `PointerEvent`s make OrbitControls log `setPointerCapture` errors — expected, not a bug.
+- A tab opened with `file://` can't be navigated; use the http URL.
+- Local autosave (`localStorage`) restores the last design, so after changing style defaults you may see an old style on reload.
 
 ## Known caveats / ideas
 - Plan orientation (north) is assumed; sun angles are stylised.
 - Not benchmarked on a real GPU — use the Quality dropdown (Low) if slow.
 - Dining chairs are tucked; kitchen has no stools (kept ≥0.9 m paths).
-- Possible next steps: touch controls for walk mode, more furniture variants per style, a mini-map, door open/close interaction, accurate hinge sides from the plan, measured (not scaled) dimensions if HDB provides a CAD plan.
+- Possible next steps: unique furniture shapes per theme (today 16 themes share 5 shape families), more themes, a mini-map, door open/close interaction, accurate hinge sides from the plan, measured (not scaled) dimensions if HDB provides a CAD plan, a version label, real-phone tuning of touch controls, arrow-key look up/down and optional turn-with-arrows for desktop walk mode, eyeball-check the remaining themes' colours.
+- Done already (don't redo): walk touch controls, mobile layout, 16 themes, intro fix.
 - Local test tip: serve the folder over http (`python -m http.server`) rather than file:// if module loading is blocked.
